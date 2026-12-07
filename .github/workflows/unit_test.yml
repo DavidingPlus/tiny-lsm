@@ -1,0 +1,38 @@
+name: Unit Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+
+jobs:
+  unit-test:
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runs-on: ubuntu-latest
+          - arch: arm64
+            runs-on: ubuntu-24.04-arm
+
+    runs-on: ${{ matrix.runs-on }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup XMake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Configure XMake
+        run: xmake f -m release -p linux -a ${{ matrix.arch }} -y
+
+      - name: Build Targets
+        run: xmake build --group=tests -y
+
+      # - name: Run Unit Test
+      #   run: xmake run-all-tests

@@ -1,0 +1,48 @@
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runs-on: ubuntu-latest
+          - arch: arm64
+            runs-on: ubuntu-24.04-arm
+
+    runs-on: ${{ matrix.runs-on }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup XMake
+        uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Configure XMake
+        run: xmake f -m release -p linux -a ${{ matrix.arch }} -y
+
+      - name: Build Targets
+        run: xmake build -y
+
+      - name: Install Targets
+        run: |
+          mkdir -p build/install/lib
+          xmake install -o build/install -y lsm_shared
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-linux-${{ matrix.arch }}
+          path: build/install/
+          include-hidden-files: true
+          if-no-files-found: error
