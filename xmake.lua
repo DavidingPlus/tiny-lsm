@@ -1,7 +1,7 @@
 -- 定义项目
 set_project("tiny-lsm")
 set_version("0.0.1")
-set_languages("c++20")
+set_languages("cxx20")
 
 add_rules("mode.debug", "mode.release", "mode.coverage")
 
@@ -10,8 +10,6 @@ if is_mode("coverage") then
     add_cxxflags("--coverage")
     add_ldflags("--coverage")
 end
-
-add_repositories("local-repo build")
 
 add_requires("gtest")
 add_requires("asio")
