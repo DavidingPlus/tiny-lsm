@@ -50,4 +50,4 @@ Four new `CompactTest` cases added in `test/test_compact.cpp`:
 
 ### Build
 
-- Fixed a typo in `xmake.lua`: `$(builddir)` → `$(buildir)`, allowing the `run-all-tests` aggregate target to locate test binaries correctly.
+- Fixed a typo in `xmake.lua`: `$(builddir)` → `$(builddir)`, allowing the `run-all-tests` aggregate target to locate test binaries correctly.
