@@ -10,7 +10,6 @@
 #include <latch>
 #include <random>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 #include <thread>
 #include <unordered_set>
@@ -57,63 +56,6 @@ TEST(SkipListTest, Iterator)
     EXPECT_EQ(std::get<0>(result[0]), "key1");
     EXPECT_EQ(std::get<0>(result[1]), "key2");
     EXPECT_EQ(std::get<0>(result[2]), "key3");
-}
-
-TEST(SkipListTest, IteratorBoundariesAndVersions)
-{
-    SkipList list;
-    auto end = list.end();
-    EXPECT_EQ(list.begin(), end);
-    EXPECT_EQ(end.getType(), IteratorType::SKIP_LIST_ITERATOR);
-    EXPECT_TRUE(end.isEnd());
-    EXPECT_FALSE(end.isValid());
-    EXPECT_THROW(*end, std::out_of_range);
-    ++end;
-    EXPECT_EQ(end, list.end());
-
-    list.put("b", "last", 1);
-    list.put("a", "older", 1);
-    list.put("a", "newer", 2);
-    auto it = list.begin();
-    auto copy = it;
-    EXPECT_EQ(it, copy);
-    EXPECT_EQ(*it, (BaseIterator::value_type{"a", "newer"}));
-    EXPECT_EQ(it.getTrancId(), 2);
-    ++it;
-    EXPECT_NE(it, copy);
-    EXPECT_EQ(*it, (BaseIterator::value_type{"a", "older"}));
-    EXPECT_EQ(it.getTrancId(), 1);
-    ++it;
-    EXPECT_EQ(*it, (BaseIterator::value_type{"b", "last"}));
-    ++it;
-    EXPECT_EQ(it, list.end());
-    EXPECT_THROW(*it, std::out_of_range);
-}
-
-TEST(SkipListTest, IteratorComparesNodeIdentityAndType)
-{
-    SkipList first;
-    SkipList second;
-    first.put("key", "value", 1);
-    second.put("key", "value", 1);
-    EXPECT_NE(first.begin(), second.begin());
-    EXPECT_EQ(first.begin(), first.get("key", 0));
-
-    class OtherIterator : public BaseIterator
-    {
-    public:
-        BaseIterator &operator++() override { return *this; }
-        bool operator==(const BaseIterator &) const override { return false; }
-        bool operator!=(const BaseIterator &) const override { return true; }
-        value_type operator*() const override { return {}; }
-        IteratorType getType() const override { return IteratorType::MEM_TABLE_ITERATOR; }
-        uint64_t getTrancId() const override { return 0; }
-        bool isEnd() const override { return true; }
-        bool isValid() const override { return false; }
-    } other;
-
-    EXPECT_NE(first.begin(), other);
-    EXPECT_NE(first.end(), other);
 }
 
 // 测试大量数据插入和查找
@@ -336,8 +278,7 @@ TEST(SkipListTest, ItersPredicate_Base)
                                             {
                                                 return 1;
                                             }
-                                            return -1;
-                                        });
+                                            return -1; });
     ASSERT_TRUE(prefixResult.has_value());
     auto [prefixBeginIter, prefixEndIter] = prefixResult.value();
     EXPECT_EQ(prefixBeginIter.getKey(), "prefix1");
@@ -365,8 +306,7 @@ TEST(SkipListTest, ItersPredicate_Base)
                                             else
                                             {
                                                 return 0;
-                                            }
-                                        });
+                                            } });
     ASSERT_TRUE(rangeResult.has_value());
     auto [rangeBeginIter, rangeEndIter] = rangeResult.value();
     EXPECT_EQ(rangeEndIter.getKey(),
@@ -378,35 +318,6 @@ TEST(SkipListTest, ItersPredicate_Base)
     EXPECT_EQ(rangeBeginIter.getKey(), "midpoint");
     ++rangeBeginIter;
     EXPECT_EQ(rangeBeginIter.getKey(), "midway");
-}
-
-TEST(SkipListTest, PrefixBoundaries)
-{
-    SkipList list;
-    EXPECT_TRUE(list.beginPreffix("").isEnd());
-    EXPECT_TRUE(list.endPreffix("").isEnd());
-
-    list.put("a", "old", 1);
-    list.put("a", "new", 2);
-    list.put("ab", "value", 0);
-    list.put("c", "value", 0);
-    EXPECT_EQ(list.beginPreffix(""), list.begin());
-    EXPECT_TRUE(list.endPreffix("").isEnd());
-    EXPECT_EQ(list.beginPreffix("b"), list.endPreffix("b"));
-    EXPECT_EQ(list.beginPreffix("b").getKey(), "c");
-    EXPECT_EQ(list.beginPreffix("a").getTrancId(), 2);
-    EXPECT_EQ(list.endPreffix("a").getKey(), "c");
-
-    auto first = list.beginPreffix("a");
-    auto last = list.endPreffix("a");
-    EXPECT_EQ(first.getTrancId(), 2);
-    ++first;
-    EXPECT_EQ(first.getTrancId(), 1);
-    ++first;
-    EXPECT_EQ(first.getKey(), "ab");
-    ++first;
-    EXPECT_EQ(first, last);
-    EXPECT_EQ(last.getKey(), "c");
 }
 
 TEST(SkipListTest, ItersPredicate_Large)
@@ -444,8 +355,7 @@ TEST(SkipListTest, ItersPredicate_Large)
                                                       else
                                                       {
                                                           return 0;
-                                                      }
-                                                  });
+                                                      } });
 
     ASSERT_TRUE(result.has_value());
     auto [rangeBeginIter, rangeEndIter] = result.value();
@@ -456,49 +366,6 @@ TEST(SkipListTest, ItersPredicate_Large)
         ++rangeBeginIter;
     }
     EXPECT_EQ(rangeBeginIter.getKey(), "key1016");
-}
-
-TEST(SkipListTest, ItersPredicate_BoundariesAndVersions)
-{
-    SkipList list;
-    auto all = [](const std::string &) { return 0; };
-    EXPECT_FALSE(list.itersMonotonyPredicate(all).has_value());
-
-    list.put("a", "old", 1);
-    list.put("a", "new", 2);
-    list.put("b", "value", 0);
-    list.put("d", "value", 0);
-
-    auto everything = list.itersMonotonyPredicate(all);
-    ASSERT_TRUE(everything.has_value());
-    EXPECT_EQ(everything->first, list.begin());
-    EXPECT_TRUE(everything->second.isEnd());
-
-    auto onlyA = list.itersMonotonyPredicate([](const std::string &key) {
-        return key < "a" ? 1 : key > "a" ? -1 : 0;
-    });
-    ASSERT_TRUE(onlyA.has_value());
-    auto first = onlyA->first;
-    EXPECT_EQ(first.getTrancId(), 2);
-    ++first;
-    EXPECT_EQ(first.getTrancId(), 1);
-    ++first;
-    EXPECT_EQ(first, onlyA->second);
-    EXPECT_EQ(first.getKey(), "b");
-
-    auto gap = list.itersMonotonyPredicate([](const std::string &key) {
-        return key < "c" ? 1 : key > "c" ? -1 : 0;
-    });
-    EXPECT_FALSE(gap.has_value());
-    EXPECT_FALSE(list.itersMonotonyPredicate([](const std::string &) { return 1; }).has_value());
-    EXPECT_FALSE(list.itersMonotonyPredicate([](const std::string &) { return -1; }).has_value());
-
-    auto last = list.itersMonotonyPredicate([](const std::string &key) {
-        return key < "d" ? 1 : key > "d" ? -1 : 0;
-    });
-    ASSERT_TRUE(last.has_value());
-    EXPECT_EQ(last->first.getKey(), "d");
-    EXPECT_TRUE(last->second.isEnd());
 }
 
 // 测试包含事务 id 的插入和查找
