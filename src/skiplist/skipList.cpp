@@ -257,26 +257,38 @@ namespace tiny_lsm
         return SkipListIterator(); // 使用空构造函数
     }
 
+    // beginPreffix() 和 endPreffix() 是强相关的一组函数，例如键依次为 apple、apricot、banana 时，查询前缀 ap 时，区间从 apple 开始，到 banana 之前结束，即 beginPreffix -> apple，endPreffix -> banana。
+
     // 找到前缀的起始位置
     // 返回第一个前缀匹配或者大于前缀的迭代器
     SkipListIterator SkipList::beginPreffix(const std::string &preffix)
     {
-        // TODO: Lab1.3 任务：实现前缀查询的起始位置
-        // ? 从最高层开始查找, 找到第一个 key >= preffix 的节点
-        return SkipListIterator{};
+        // 从最高层向右跳过小于前缀的键；不能再前进时下降一层细查。
+        auto current = m_head;
+        for (int level = m_currentLevel - 1; level >= 0; --level)
+        {
+            while (current->m_forward[level] && current->m_forward[level]->m_key < preffix) current = current->m_forward[level];
+        }
+        // 最底层的后继是第一个 >= preffix 的键，也可能是空迭代器。
+        return SkipListIterator(current->m_forward[0]);
     }
 
     // 找到前缀的终结位置
     SkipListIterator SkipList::endPreffix(const std::string &prefix)
     {
-        // TODO: Lab1.3 任务：实现前缀查询的终结位置
-        // ? 找到第一个 key 不以 prefix 开头的节点作为终结位置
-        return SkipListIterator{};
+        auto current = m_head;
+        for (int level = m_currentLevel - 1; level >= 0; --level)
+        {
+            // 比较 key 的前 prefix.size() 个字符：负值表示在前缀之前，零表示匹配前缀。两者都跳过，直到遇到匹配区间之后的键。
+            while (current->m_forward[level] && current->m_forward[level]->m_key.compare(0, prefix.size(), prefix) <= 0) current = current->m_forward[level];
+        }
+        // 后继是匹配区间的开区间终点；没有后继时返回 end()。
+        return SkipListIterator(current->m_forward[0]);
     }
 
     // ? 这里单调谓词的含义是, 整个数据库只会有一段连续区间满足此谓词
     // ? 例如之前特化的前缀查询，以及后续可能的范围查询，都可以转化为谓词查询
-    // ? 返回第一个满足谓词的位置和最后一个满足谓词的迭代器
+    // ? 返回满足谓词的左闭右开区间 [begin, end)
     // ? 如果不存在, 返回 nullopt
     // ? 谓词作用于key, 且保证满足谓词的结果只在一段连续的区间内, 例如前缀匹配的谓词
     // ? predicate返回值:
@@ -285,14 +297,29 @@ namespace tiny_lsm
     // ?   <0: 不满足谓词, 需要向左移动
     // ! Skiplist 中的谓词查询不会进行事务id的判断, 需要上层自己进行判断
     std::optional<std::pair<SkipListIterator, SkipListIterator>>
-    SkipList::itersMonotonyPredicate(
-        std::function<int(const std::string &)> predicate)
+    SkipList::itersMonotonyPredicate(std::function<int(const std::string &)> predicate)
     {
-        // TODO: Lab1.3 任务：实现谓词查询
-        // ? 分两步: 1. 利用多层跳表快速找到谓词满足区间内的一个节点
-        // ?         2. 分别向前/向后扩展, 利用 backward_ 和 forward_ 确定区间边界
-        // ? 注意: 向前查找时需要利用 backward_ 指针从当前节点的最高层开始回溯
-        return std::nullopt;
+        // 谓词结果按 key 顺序依次为正、零、负。先跳过正值区间，从高层向右查找，无法继续时下降一层，找到匹配区间的前驱。
+        auto current = m_head;
+        for (int level = m_currentLevel - 1; level >= 0; --level)
+        {
+            while (current->m_forward[level] && predicate(current->m_forward[level]->m_key) > 0) current = current->m_forward[level];
+        }
+
+        auto first = current->m_forward[0];
+        // 后继不存在或已进入负值区间，说明没有匹配的键。
+        if (!first || 0 != predicate(first->m_key)) return std::nullopt;
+
+        // 再从头结点查找右边界：跳过正值和零值，停在第一个负值之前。从头开始可使用所有层，避免从低层匹配节点逐个向后遍历。
+        current = m_head;
+        for (int level = m_currentLevel - 1; level >= 0; --level)
+        {
+            while (current->m_forward[level] && predicate(current->m_forward[level]->m_key) >= 0) current = current->m_forward[level];
+        }
+
+
+        // 右边界指向第一个不匹配的后继；没有后继时即为 end()。
+        return std::make_pair(SkipListIterator(first), SkipListIterator(current->m_forward[0]));
     }
 
     // ? 打印跳表, 你可以在出错时调用此函数进行调试
