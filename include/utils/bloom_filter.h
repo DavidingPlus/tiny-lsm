@@ -1,7 +1,7 @@
 // include/utils/bloom_filter.h
 
-#ifndef _TINY_LSM_UTILS_BLOOM_FILTER_H_INCLUDED_
-#define _TINY_LSM_UTILS_BLOOM_FILTER_H_INCLUDED_
+#ifndef _TINY_LSM_UTILS_BLOOM_FILTER_H_
+#define _TINY_LSM_UTILS_BLOOM_FILTER_H_
 
 #include <cmath>
 #include <cstdint>

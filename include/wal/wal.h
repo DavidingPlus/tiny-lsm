@@ -1,7 +1,7 @@
 // include/wal/wal.h
 
-#ifndef _TINY_LSM_WAL_WAL_H_INCLUDED_
-#define _TINY_LSM_WAL_WAL_H_INCLUDED_
+#ifndef _TINY_LSM_WAL_WAL_H_
+#define _TINY_LSM_WAL_WAL_H_
 
 #include "utils/files.h"
 #include "record.h"

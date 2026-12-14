@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_CONSTS_H_INCLUDED_
-#define _TINY_LSM_CONSTS_H_INCLUDED_
+#ifndef _TINY_LSM_CONSTS_H_
+#define _TINY_LSM_CONSTS_H_
 
 // 下述配置参数已经迁移至 config.toml, 本头文件已被标记为 deprecated
 

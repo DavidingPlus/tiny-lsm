@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_LSM_ENGINE_H_INCLUDED_
-#define _TINY_LSM_LSM_ENGINE_H_INCLUDED_
+#ifndef _TINY_LSM_LSM_ENGINE_H_
+#define _TINY_LSM_LSM_ENGINE_H_
 
 #include "memtable/memtable.h"
 #include "sst/sst.h"

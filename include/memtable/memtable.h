@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_MEMTABLE_MEMTABLE_H_INCLUDED_
-#define _TINY_LSM_MEMTABLE_MEMTABLE_H_INCLUDED_
+#ifndef _TINY_LSM_MEMTABLE_MEMTABLE_H_
+#define _TINY_LSM_MEMTABLE_MEMTABLE_H_
 
 #include "iterator/iterator.h"
 #include "skiplist/skiplist.h"

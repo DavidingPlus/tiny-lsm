@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_SST_CONCACT_ITERATOR_H_INCLUDED_
-#define _TINY_LSM_SST_CONCACT_ITERATOR_H_INCLUDED_
+#ifndef _TINY_LSM_SST_CONCACT_ITERATOR_H_
+#define _TINY_LSM_SST_CONCACT_ITERATOR_H_
 
 #include "sst.h"
 #include "sst_iterator.h"

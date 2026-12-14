@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_LSM_COMPACT_H_INCLUDED_
-#define _TINY_LSM_LSM_COMPACT_H_INCLUDED_
+#ifndef _TINY_LSM_LSM_COMPACT_H_
+#define _TINY_LSM_LSM_COMPACT_H_
 
 namespace tiny_lsm
 {

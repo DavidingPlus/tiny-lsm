@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_CONFIG_CONFIG_H_INCLUDED_
-#define _TINY_LSM_CONFIG_CONFIG_H_INCLUDED_
+#ifndef _TINY_LSM_CONFIG_CONFIG_H_
+#define _TINY_LSM_CONFIG_CONFIG_H_
 
 #include <string>
 #include <vector>

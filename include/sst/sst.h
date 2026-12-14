@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_SST_SST_H_INCLUDED_
-#define _TINY_LSM_SST_SST_H_INCLUDED_
+#ifndef _TINY_LSM_SST_SST_H_
+#define _TINY_LSM_SST_SST_H_
 
 #include "block/block.h"
 #include "block/block_cache.h"

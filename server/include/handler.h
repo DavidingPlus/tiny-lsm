@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_SERVER_INCLUDE_HANDLER_H_INCLUDED_
-#define _TINY_LSM_SERVER_INCLUDE_HANDLER_H_INCLUDED_
+#ifndef _TINY_LSM_SERVER_INCLUDE_HANDLER_H_
+#define _TINY_LSM_SERVER_INCLUDE_HANDLER_H_
 #include "redis_wrapper/redis_wrapper.h"
 #include <algorithm>
 #include <cctype>

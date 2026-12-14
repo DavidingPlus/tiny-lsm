@@ -1,6 +1,6 @@
 #ifndef _WIN32
-#ifndef _TINY_LSM_UTILS_MMAP_FILE_H_INCLUDED_
-#define _TINY_LSM_UTILS_MMAP_FILE_H_INCLUDED_
+#ifndef _TINY_LSM_UTILS_MMAP_FILE_H_
+#define _TINY_LSM_UTILS_MMAP_FILE_H_
 
 #include <cstddef>
 #include <cstdint>

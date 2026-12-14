@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_SST_SST_ITERATOR_H_INCLUDED_
-#define _TINY_LSM_SST_SST_ITERATOR_H_INCLUDED_
+#ifndef _TINY_LSM_SST_SST_ITERATOR_H_
+#define _TINY_LSM_SST_SST_ITERATOR_H_
 #include "block/block_iterator.h"
 #include <cstddef>
 #include <functional>

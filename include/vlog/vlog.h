@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_VLOG_VLOG_H_INCLUDED_
-#define _TINY_LSM_VLOG_VLOG_H_INCLUDED_
+#ifndef _TINY_LSM_VLOG_VLOG_H_
+#define _TINY_LSM_VLOG_VLOG_H_
 
 #include "utils/files.h"
 #include <cstdint>

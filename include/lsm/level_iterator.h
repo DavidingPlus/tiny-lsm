@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_LSM_LEVEL_ITERATOR_H_INCLUDED_
-#define _TINY_LSM_LSM_LEVEL_ITERATOR_H_INCLUDED_
+#ifndef _TINY_LSM_LSM_LEVEL_ITERATOR_H_
+#define _TINY_LSM_LSM_LEVEL_ITERATOR_H_
 #include "iterator/iterator.h"
 #include <memory>
 #include <optional>

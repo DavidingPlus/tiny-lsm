@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_BLOCK_BLOCK_H_INCLUDED_
-#define _TINY_LSM_BLOCK_BLOCK_H_INCLUDED_
+#ifndef _TINY_LSM_BLOCK_BLOCK_H_
+#define _TINY_LSM_BLOCK_BLOCK_H_
 
 #include <cstddef>
 #include <cstdint>

@@ -1,5 +1,5 @@
-#ifndef _TINY_LSM_UTILS_FILES_H_INCLUDED_
-#define _TINY_LSM_UTILS_FILES_H_INCLUDED_
+#ifndef _TINY_LSM_UTILS_FILES_H_
+#define _TINY_LSM_UTILS_FILES_H_
 
 #include "mmap_file.h"
 #include "std_file.h"
