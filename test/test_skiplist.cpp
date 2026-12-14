@@ -10,6 +10,7 @@
 #include <latch>
 #include <random>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <unordered_set>
@@ -56,6 +57,63 @@ TEST(SkipListTest, Iterator)
     EXPECT_EQ(std::get<0>(result[0]), "key1");
     EXPECT_EQ(std::get<0>(result[1]), "key2");
     EXPECT_EQ(std::get<0>(result[2]), "key3");
+}
+
+TEST(SkipListTest, IteratorBoundariesAndVersions)
+{
+    SkipList list;
+    auto end = list.end();
+    EXPECT_EQ(list.begin(), end);
+    EXPECT_EQ(end.getType(), IteratorType::SKIP_LIST_ITERATOR);
+    EXPECT_TRUE(end.isEnd());
+    EXPECT_FALSE(end.isValid());
+    EXPECT_THROW(*end, std::out_of_range);
+    ++end;
+    EXPECT_EQ(end, list.end());
+
+    list.put("b", "last", 1);
+    list.put("a", "older", 1);
+    list.put("a", "newer", 2);
+    auto it = list.begin();
+    auto copy = it;
+    EXPECT_EQ(it, copy);
+    EXPECT_EQ(*it, (BaseIterator::value_type{"a", "newer"}));
+    EXPECT_EQ(it.getTrancId(), 2);
+    ++it;
+    EXPECT_NE(it, copy);
+    EXPECT_EQ(*it, (BaseIterator::value_type{"a", "older"}));
+    EXPECT_EQ(it.getTrancId(), 1);
+    ++it;
+    EXPECT_EQ(*it, (BaseIterator::value_type{"b", "last"}));
+    ++it;
+    EXPECT_EQ(it, list.end());
+    EXPECT_THROW(*it, std::out_of_range);
+}
+
+TEST(SkipListTest, IteratorComparesNodeIdentityAndType)
+{
+    SkipList first;
+    SkipList second;
+    first.put("key", "value", 1);
+    second.put("key", "value", 1);
+    EXPECT_NE(first.begin(), second.begin());
+    EXPECT_EQ(first.begin(), first.get("key", 0));
+
+    class OtherIterator : public BaseIterator
+    {
+    public:
+        BaseIterator &operator++() override { return *this; }
+        bool operator==(const BaseIterator &) const override { return false; }
+        bool operator!=(const BaseIterator &) const override { return true; }
+        value_type operator*() const override { return {}; }
+        IteratorType getType() const override { return IteratorType::MEM_TABLE_ITERATOR; }
+        uint64_t getTrancId() const override { return 0; }
+        bool isEnd() const override { return true; }
+        bool isValid() const override { return false; }
+    } other;
+
+    EXPECT_NE(first.begin(), other);
+    EXPECT_NE(first.end(), other);
 }
 
 // 测试大量数据插入和查找

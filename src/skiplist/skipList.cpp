@@ -14,36 +14,31 @@ namespace tiny_lsm
     // ************************ SkipListIterator ************************
     BaseIterator &SkipListIterator::operator++()
     {
-        // TODO: Lab1.2 任务：实现SkipListIterator的++操作符
-        // ? current 是当前节点指针, forward_[0] 是最底层链表的下一个节点
+        if (m_current) m_current = m_current->m_forward[0];
         return *this;
     }
 
     bool SkipListIterator::operator==(const BaseIterator &other) const
     {
-        // TODO: Lab1.2 任务：实现SkipListIterator的==操作符
-        // ? 需要先通过 get_type() 判断类型再做 dynamic_cast
-        return false;
+        if (IteratorType::SKIP_LIST_ITERATOR != other.getType()) return false;
+        auto *iterator = dynamic_cast<const SkipListIterator *>(&other);
+        return iterator && m_current == iterator->m_current;
     }
 
     bool SkipListIterator::operator!=(const BaseIterator &other) const
     {
-        // TODO: Lab1.2 任务：实现SkipListIterator的!=操作符
-        return true;
+        return !(*this == other);
     }
 
     SkipListIterator::value_type SkipListIterator::operator*() const
     {
-        // TODO: Lab1.2 任务：实现SkipListIterator的*操作符
-        // ? 若 current 为空需抛出异常
-        return {"", ""};
+        if (!m_current) throw std::out_of_range("Iterator out of range");
+        return {m_current->m_key, m_current->m_value};
     }
 
     IteratorType SkipListIterator::getType() const
     {
-        // TODO: Lab1.2 任务：实现SkipListIterator的get_type
-        // ? 主要是为了熟悉基类的定义和继承关系, 返回 IteratorType::SkipListIterator
-        return IteratorType::SKIP_LIST_ITERATOR; // placeholder, 请替换为正确实现
+        return IteratorType::SKIP_LIST_ITERATOR;
     }
 
     bool SkipListIterator::isValid() const
