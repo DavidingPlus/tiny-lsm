@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TINY_LSM_SST_SST_H_INCLUDED
+#define TINY_LSM_SST_SST_H_INCLUDED
 
 #include "block/block.h"
 #include "block/block_cache.h"
@@ -13,7 +14,8 @@
 #include <utility>
 #include <vector>
 
-namespace tiny_lsm {
+namespace tiny_lsm
+{
 
 class SstIterator;
 
@@ -54,111 +56,147 @@ class SstIterator;
  *   [magic       : uint8 ]  @ size-1   (0x4B constant)
  */
 
-class SST : public std::enable_shared_from_this<SST> {
-  friend class SSTBuilder;
-  friend std::optional<std::pair<SstIterator, SstIterator>>
-  sst_iters_monotony_predicate(
-      std::shared_ptr<SST> sst, uint64_t tranc_id,
-      std::function<int(const std::string &)> predicate);
+class SST : public std::enable_shared_from_this<SST>
+{
+    friend class SSTBuilder;
+    friend std::optional<std::pair<SstIterator, SstIterator>>
+    sstItersMonotonyPredicate(
+        std::shared_ptr<SST> sst, uint64_t trancId,
+        std::function<int(const std::string &)> predicate);
 
 private:
-  FileObj file;
-  std::vector<BlockMeta> meta_entries;
-  uint32_t bloom_offset;
-  uint32_t meta_block_offset;
-  size_t sst_id;
-  std::string first_key;
-  std::string last_key;
-  std::shared_ptr<BloomFilter> bloom_filter;
-  std::shared_ptr<BlockCache> block_cache;
-  uint64_t min_tranc_id_ = UINT64_MAX;
-  uint64_t max_tranc_id_ = 0;
 
-  // WiscKey fields
-  uint8_t storage_mode_ = 0; // 0=inline, 1=WiscKey
-  std::shared_ptr<VLog> vlog_;
+    FileObj m_file;
+
+    std::vector<BlockMeta> m_metaEntries;
+
+    uint32_t m_bloomOffset;
+
+    uint32_t m_metaBlockOffset;
+
+    size_t m_sstId;
+
+    std::string m_firstKey;
+
+    std::string m_lastKey;
+
+    std::shared_ptr<BloomFilter> m_bloomFilter;
+
+    std::shared_ptr<BlockCache> m_blockCache;
+
+    uint64_t m_minTrancId = UINT64_MAX;
+
+    uint64_t m_maxTrancId = 0;
+
+    // WiscKey fields
+    uint8_t m_storageMode = 0; // 0=inline, 1=WiscKey
+
+    std::shared_ptr<VLog> m_vlog;
 
 public:
-  // 从文件中打开sst (vlog defaults to nullptr for backward compat)
-  static std::shared_ptr<SST> open(size_t sst_id, FileObj file,
-                                   std::shared_ptr<BlockCache> block_cache,
-                                   std::shared_ptr<VLog> vlog = nullptr);
-  void del_sst();
 
-  // 根据索引读取block
-  std::shared_ptr<Block> read_block(int64_t block_idx);
+    // 从文件中打开sst (vlog defaults to nullptr for backward compat)
+    static std::shared_ptr<SST> open(size_t sstId, FileObj file,
+                                     std::shared_ptr<BlockCache> blockCache,
+                                     std::shared_ptr<VLog> vlog = nullptr);
 
-  // 找到key所在的block的idx
-  int64_t find_block_idx(const std::string &key);
+    void delSst();
 
-  // 根据key返回迭代器
-  SstIterator get(const std::string &key, uint64_t tranc_id);
+    // 根据索引读取block
+    std::shared_ptr<Block> readBlock(int64_t blockIdx);
 
-  // 返回sst中block的数量
-  size_t num_blocks() const;
+    // 找到key所在的block的idx
+    int64_t findBlockIdx(const std::string &key);
 
-  // 返回sst的首key
-  std::string get_first_key() const;
+    // 根据key返回迭代器
+    SstIterator get(const std::string &key, uint64_t trancId);
 
-  // 返回sst的尾key
-  std::string get_last_key() const;
+    // 返回sst中block的数量
+    size_t numBlocks() const;
 
-  // 返回sst的大小
-  size_t sst_size() const;
+    // 返回sst的首key
+    std::string getFirstKey() const;
 
-  // 返回sst的id
-  size_t get_sst_id() const;
+    // 返回sst的尾key
+    std::string getLastKey() const;
 
-  // Resolve a raw block value: if WiscKey, dereference the vlog pointer
-  std::string resolve_value(const std::string &raw_value) const;
+    // 返回sst的大小
+    size_t sstSize() const;
 
-  // Returns true if this SST uses WiscKey value separation
-  bool is_wisckey() const;
+    // 返回sst的id
+    size_t getSstId() const;
 
-  std::optional<std::pair<SstIterator, SstIterator>>
-  iters_monotony_predicate(std::function<bool(const std::string &)> predicate);
+    // Resolve a raw block value: if WiscKey, dereference the vlog pointer
+    std::string resolveValue(const std::string &rawValue) const;
 
-  SstIterator begin(uint64_t tranc_id, bool keep_all_versions = false);
-  SstIterator end();
+    // Returns true if this SST uses WiscKey value separation
+    bool isWisckey() const;
 
-  std::pair<uint64_t, uint64_t> get_tranc_id_range() const;
+    std::optional<std::pair<SstIterator, SstIterator>>
+    itersMonotonyPredicate(std::function<bool(const std::string &)> predicate);
+
+    SstIterator begin(uint64_t trancId, bool keepAllVersions = false);
+
+    SstIterator end();
+
+    std::pair<uint64_t, uint64_t> getTrancIdRange() const;
 };
 
-class SSTBuilder {
+class SSTBuilder
+{
 private:
-  Block block;
-  std::string first_key;
-  std::string last_key;
-  std::vector<BlockMeta> meta_entries;
-  std::vector<uint8_t> data;
-  size_t block_size;
-  std::shared_ptr<BloomFilter> bloom_filter;
-  uint64_t min_tranc_id_ = UINT64_MAX;
-  uint64_t max_tranc_id_ = 0;
 
-  // WiscKey fields
-  uint8_t storage_mode_ = 0;
-  std::shared_ptr<VLog> vlog_;
-  size_t wisckey_threshold_ = 0;
+    Block block;
+
+    std::string m_firstKey;
+
+    std::string m_lastKey;
+
+    std::vector<BlockMeta> m_metaEntries;
+
+    std::vector<uint8_t> m_data;
+
+    size_t m_blockSize;
+
+    std::shared_ptr<BloomFilter> m_bloomFilter;
+
+    uint64_t m_minTrancId = UINT64_MAX;
+
+    uint64_t m_maxTrancId = 0;
+
+    // WiscKey fields
+    uint8_t m_storageMode = 0;
+
+    std::shared_ptr<VLog> m_vlog;
+
+    size_t m_wisckeyThreshold = 0;
 
 public:
-  // 创建一个sst构建器, 指定目标block的大小 (inline mode)
-  SSTBuilder(size_t block_size, bool has_bloom);
 
-  // WiscKey constructor: values larger than wisckey_threshold go to vlog
-  SSTBuilder(size_t block_size, bool has_bloom,
-             std::shared_ptr<VLog> vlog, size_t wisckey_threshold);
+    // 创建一个sst构建器, 指定目标block的大小 (inline mode)
+    SSTBuilder(size_t blockSize, bool hasBloom);
 
-  // 添加一个key-value对
-  void add(const std::string &key, const std::string &value, uint64_t tranc_id);
-  // 估计sst的大小
-  size_t estimated_size() const;
-  // 实际的大小（也就是 已经放进的大小和未放进去的data大小）
-  size_t real_size() const;
-  // 完成当前block的构建, 即将block写入data, 并创建新的block
-  void finish_block();
-  // 构建sst, 将sst写入文件并返回SST描述类
-  std::shared_ptr<SST> build(size_t sst_id, const std::string &path,
-                             std::shared_ptr<BlockCache> block_cache);
+    // WiscKey constructor: values larger than wisckey_threshold go to vlog
+    SSTBuilder(size_t blockSize, bool hasBloom,
+               std::shared_ptr<VLog> vlog, size_t wisckeyThreshold);
+
+    // 添加一个key-value对
+    void add(const std::string &key, const std::string &value, uint64_t trancId);
+
+    // 估计sst的大小
+    size_t estimatedSize() const;
+
+    // 实际的大小（也就是 已经放进的大小和未放进去的data大小）
+    size_t realSize() const;
+
+    // 完成当前block的构建, 即将block写入data, 并创建新的block
+    void finishBlock();
+
+    // 构建sst, 将sst写入文件并返回SST描述类
+    std::shared_ptr<SST> build(size_t sstId, const std::string &path,
+                               std::shared_ptr<BlockCache> blockCache);
 };
 } // namespace tiny_lsm
+
+
+#endif

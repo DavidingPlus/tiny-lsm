@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TINY_LSM_BLOCK_BLOCKMETA_H_INCLUDED
+#define TINY_LSM_BLOCK_BLOCKMETA_H_INCLUDED
 
 #include <cstddef>
 #include <cstdint>
@@ -29,20 +30,32 @@
  数组的哈希值(只包括数组部分, 不包括 num_entries ), 用于校验 metadata 的完整性
  */
 
-namespace tiny_lsm {
-class BlockMeta {
-  friend class BlockMetaTest;
+namespace tiny_lsm
+{
+class BlockMeta
+{
+    friend class BlockMetaTest;
 
 public:
-  size_t offset;         // 块在文件中的偏移量
-  std::string first_key; // 块的第一个key
-  std::string last_key;  // 块的最后一个key
-  static void encode_meta_to_slice(std::vector<BlockMeta> &meta_entries,
-                                   std::vector<uint8_t> &metadata);
-  static std::vector<BlockMeta>
-  decode_meta_from_slice(const std::vector<uint8_t> &metadata);
-  BlockMeta();
-  BlockMeta(size_t offset, const std::string &first_key,
-            const std::string &last_key);
+
+    size_t m_offset; // 块在文件中的偏移量
+
+    std::string m_firstKey; // 块的第一个key
+
+    std::string m_lastKey; // 块的最后一个key
+
+    static void encodeMetaToSlice(std::vector<BlockMeta> &metaEntries,
+                                  std::vector<uint8_t> &metadata);
+
+    static std::vector<BlockMeta>
+    decodeMetaFromSlice(const std::vector<uint8_t> &metadata);
+
+    BlockMeta();
+
+    BlockMeta(size_t offset, const std::string &firstKey,
+              const std::string &lastKey);
 };
 } // namespace tiny_lsm
+
+
+#endif

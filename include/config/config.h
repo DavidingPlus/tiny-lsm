@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TINY_LSM_CONFIG_CONFIG_H_INCLUDED
+#define TINY_LSM_CONFIG_CONFIG_H_INCLUDED
 
 #include <string>
 #include <vector>
@@ -6,85 +7,118 @@
 // Include the necessary toml11 header
 // Assuming a common setup where you include the main header:
 
-namespace tiny_lsm {
+namespace tiny_lsm
+{
 
-class TomlConfig {
+class TomlConfig
+{
 private:
-  std::string config_file_path_; // 记录配置文件路径
 
-  // --- LSM Core ---
-  long long lsm_tol_mem_size_limit_;
-  long long lsm_per_mem_size_limit_;
-  int lsm_block_size_;
-  int lsm_sst_level_ratio_;
+    std::string m_configFilePath; // 记录配置文件路径
 
-  // --- LSM Cache ---
-  int lsm_block_cache_capacity_;
-  int lsm_block_cache_k_;
+    // --- LSM Core ---
+    long long m_lsmTolMemSizeLimit;
 
-  // --- Redis Headers/Separators ---
-  std::string redis_expire_header_;
-  std::string redis_hash_value_preffix_;
-  std::string redis_field_prefix_;
-  char redis_field_separator_;
-  char redis_list_separator_;
-  std::string redis_sorted_set_prefix_;
-  int redis_sorted_set_score_len_;
-  std::string redis_set_prefix_;
+    long long m_lsmPerMemSizeLimit;
 
-  // --- Bloom Filter ---
-  int bloom_filter_expected_size_;
-  double bloom_filter_expected_error_rate_;
+    int m_lsmBlockSize;
 
-  // --- WiscKey ---
-  size_t wisckey_value_threshold_ = 0;
+    int m_lsmSstLevelRatio;
 
-  // Private method to set default values
-  void setDefaultValues();
+    // --- LSM Cache ---
+    int m_lsmBlockCacheCapacity;
 
-  // Constructor
-  TomlConfig(const std::string &filePath);
+    int m_lsmBlockCacheK;
 
-  // Method to load configuration from a TOML file
-  // Returns true on success, false on failure (e.g., file not found, parse
-  // error)
-  bool loadFromFile(const std::string &filePath);
+    // --- Redis Headers/Separators ---
+    std::string m_redisExpireHeader;
 
-  bool saveToFile(const std::string &filePath);
+    std::string m_redisHashValuePreffix;
+
+    std::string m_redisFieldPrefix;
+
+    char m_redisFieldSeparator;
+
+    char m_redisListSeparator;
+
+    std::string m_redisSortedSetPrefix;
+
+    int m_redisSortedSetScoreLen;
+
+    std::string m_redisSetPrefix;
+
+    // --- Bloom Filter ---
+    int m_bloomFilterExpectedSize;
+
+    double m_bloomFilterExpectedErrorRate;
+
+    // --- WiscKey ---
+    size_t m_wisckeyValueThreshold = 0;
+
+    // Private method to set default values
+    void setDefaultValues();
+
+    // Constructor
+    TomlConfig(const std::string &filePath);
+
+    // Method to load configuration from a TOML file
+    // Returns true on success, false on failure (e.g., file not found, parse
+    // error)
+    bool loadFromFile(const std::string &filePath);
+
+    bool saveToFile(const std::string &filePath);
 
 public:
-  ~TomlConfig();
 
-  // --- Getter Methods ---
-  // Declare all your getter methods here
-  long long getLsmTolMemSizeLimit() const;
-  long long getLsmPerMemSizeLimit() const;
-  int getLsmBlockSize() const;
-  int getLsmSstLevelRatio() const;
+    ~TomlConfig();
 
-  int getLsmBlockCacheCapacity() const;
-  int getLsmBlockCacheK() const;
+    // --- Getter Methods ---
+    // Declare all your getter methods here
+    long long getLsmTolMemSizeLimit() const;
 
-  const std::string &getRedisExpireHeader() const;
-  const std::string &getRedisHashValuePreffix() const;
-  const std::string &getRedisFieldPrefix() const;
-  char getRedisFieldSeparator() const;
-  char getRedisListSeparator() const;
-  const std::string &getRedisSortedSetPrefix() const;
-  int getRedisSortedSetScoreLen() const;
-  const std::string &getRedisSetPrefix() const;
+    long long getLsmPerMemSizeLimit() const;
 
-  int getBloomFilterExpectedSize() const;
-  double getBloomFilterExpectedErrorRate() const;
+    int getLsmBlockSize() const;
 
-  size_t getWisckeyValueThreshold() const;
+    int getLsmSstLevelRatio() const;
 
-  static const TomlConfig &
-  getInstance(const std::string &config_path = "config.toml");
+    int getLsmBlockCacheCapacity() const;
 
-  // for debug
-  void modify_lsm_tol_mem_size_limit(long long one);
-  void modify_lsm_per_mem_size_limit(long long one);
-  void modify_lsm_block_size(int one);
+    int getLsmBlockCacheK() const;
+
+    const std::string &getRedisExpireHeader() const;
+
+    const std::string &getRedisHashValuePreffix() const;
+
+    const std::string &getRedisFieldPrefix() const;
+
+    char getRedisFieldSeparator() const;
+
+    char getRedisListSeparator() const;
+
+    const std::string &getRedisSortedSetPrefix() const;
+
+    int getRedisSortedSetScoreLen() const;
+
+    const std::string &getRedisSetPrefix() const;
+
+    int getBloomFilterExpectedSize() const;
+
+    double getBloomFilterExpectedErrorRate() const;
+
+    size_t getWisckeyValueThreshold() const;
+
+    static const TomlConfig &
+    getInstance(const std::string &configPath = "config.toml");
+
+    // for debug
+    void modifyLsmTolMemSizeLimit(long long one);
+
+    void modifyLsmPerMemSizeLimit(long long one);
+
+    void modifyLsmBlockSize(int one);
 };
 } // namespace tiny_lsm
+
+
+#endif

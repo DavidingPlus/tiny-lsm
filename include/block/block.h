@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TINY_LSM_BLOCK_BLOCK_H_INCLUDED
+#define TINY_LSM_BLOCK_BLOCK_H_INCLUDED
 
 #include <cstddef>
 #include <cstdint>
@@ -26,66 +27,94 @@ Refer to https://skyzh.github.io/mini-lsm/week1-03-block.html for memory layout
 
 */
 
-namespace tiny_lsm {
+namespace tiny_lsm
+{
 class BlockIterator;
 
-class Block : public std::enable_shared_from_this<Block> {
-  friend BlockIterator;
+class Block : public std::enable_shared_from_this<Block>
+{
+    friend BlockIterator;
 
 private:
-  std::vector<uint8_t> data;
-  std::vector<uint16_t> offsets;
-  size_t capacity;
 
-  struct Entry {
-    std::string key;
-    std::string value;
-    uint64_t tranc_id;
-  };
-  Entry get_entry_at(size_t offset) const;
-  std::string get_key_at(size_t offset) const;
-  std::string get_value_at(size_t offset) const;
-  uint64_t get_tranc_id_at(size_t offset) const;
-  int compare_key_at(size_t offset, const std::string &target) const;
+    std::vector<uint8_t> m_data;
 
-  // 根据id的可见性调整位置
-  int adjust_idx_by_tranc_id(size_t idx, uint64_t tranc_id);
+    std::vector<uint16_t> m_offsets;
 
-  bool is_same_key(size_t idx, const std::string &target_key) const;
+    size_t m_capacity;
+
+    struct Entry
+    {
+
+        std::string m_key;
+
+        std::string m_value;
+
+        uint64_t m_trancId;
+    };
+
+    Entry getEntryAt(size_t offset) const;
+
+    std::string getKeyAt(size_t offset) const;
+
+    std::string getValueAt(size_t offset) const;
+
+    uint64_t getTrancIdAt(size_t offset) const;
+
+    int compareKeyAt(size_t offset, const std::string &target) const;
+
+    // 根据id的可见性调整位置
+    int adjustIdxByTrancId(size_t idx, uint64_t trancId);
+
+    bool isSameKey(size_t idx, const std::string &targetKey) const;
 
 public:
-  Block() = default;
-  Block(size_t capacity);
-  // ! 这里的编码函数不包括 hash
-  std::vector<uint8_t> encode(bool with_hash = true);
-  // ! 这里的解码函数可指定切片是否包括 hash
-  static std::shared_ptr<Block> decode(const std::vector<uint8_t> &encoded,
-                                       bool with_hash = true);
-  std::string get_first_key();
-  size_t get_offset_at(size_t idx) const;
-  bool add_entry(const std::string &key, const std::string &value,
-                 uint64_t tranc_id, bool force_write);
-  std::optional<std::string> get_value_binary(const std::string &key,
-                                              uint64_t tranc_id);
 
-  size_t size() const;
-  size_t cur_size() const;
-  bool is_empty() const;
-  std::optional<size_t> get_idx_binary(const std::string &key,
-                                       uint64_t tranc_id);
+    Block() = default;
 
-  // 按照谓词返回迭代器, 左闭右开
-  std::optional<
-      std::pair<std::shared_ptr<BlockIterator>, std::shared_ptr<BlockIterator>>>
-  get_monotony_predicate_iters(uint64_t tranc_id,
-                               std::function<int(const std::string &)> func);
+    Block(size_t capacity);
 
-  BlockIterator begin(uint64_t tranc_id = 0);
+    // ! 这里的编码函数不包括 hash
+    std::vector<uint8_t> encode(bool withHash = true);
 
-  std::optional<
-      std::pair<std::shared_ptr<BlockIterator>, std::shared_ptr<BlockIterator>>>
-  iters_preffix(uint64_t tranc_id, const std::string &preffix);
+    // ! 这里的解码函数可指定切片是否包括 hash
+    static std::shared_ptr<Block> decode(const std::vector<uint8_t> &encoded,
+                                         bool withHash = true);
 
-  BlockIterator end();
+    std::string getFirstKey();
+
+    size_t getOffsetAt(size_t idx) const;
+
+    bool addEntry(const std::string &key, const std::string &value,
+                  uint64_t trancId, bool forceWrite);
+
+    std::optional<std::string> getValueBinary(const std::string &key,
+                                              uint64_t trancId);
+
+    size_t size() const;
+
+    size_t curSize() const;
+
+    bool isEmpty() const;
+
+    std::optional<size_t> getIdxBinary(const std::string &key,
+                                       uint64_t trancId);
+
+    // 按照谓词返回迭代器, 左闭右开
+    std::optional<
+        std::pair<std::shared_ptr<BlockIterator>, std::shared_ptr<BlockIterator>>>
+    getMonotonyPredicateIters(uint64_t trancId,
+                              std::function<int(const std::string &)> func);
+
+    BlockIterator begin(uint64_t trancId = 0);
+
+    std::optional<
+        std::pair<std::shared_ptr<BlockIterator>, std::shared_ptr<BlockIterator>>>
+    itersPreffix(uint64_t trancId, const std::string &preffix);
+
+    BlockIterator end();
 };
 } // namespace tiny_lsm
+
+
+#endif

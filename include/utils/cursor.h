@@ -1,36 +1,57 @@
+#ifndef TINY_LSM_UTILS_CURSOR_H_INCLUDED
+#define TINY_LSM_UTILS_CURSOR_H_INCLUDED
+
 // ...existing code...
 
 #include <cstddef>
 #include <cstdint>
 #include <vector>
 
-namespace tiny_lsm {
+namespace tiny_lsm
+{
 
 class FileObj;
-class Cursor {
+
+class Cursor
+{
 public:
-  explicit Cursor(FileObj *file_obj, size_t offset = 0);
 
-  std::vector<uint8_t> read(size_t length);
-  bool write(const std::vector<uint8_t> &buf);
+    explicit Cursor(FileObj *fileObj, size_t offset = 0);
 
-  uint8_t read_uint8();
-  uint16_t read_uint16();
-  uint32_t read_uint32();
-  uint64_t read_uint64();
+    std::vector<uint8_t> read(size_t length);
 
-  bool write_uint8(uint8_t value);
-  bool write_uint16(uint16_t value);
-  bool write_uint32(uint32_t value);
-  bool write_uint64(uint64_t value);
+    bool write(const std::vector<uint8_t> &buf);
 
-  size_t offset() const;
-  void set_offset(size_t offset);
+    uint8_t readUint8();
+
+    uint16_t readUint16();
+
+    uint32_t readUint32();
+
+    uint64_t readUint64();
+
+    bool writeUint8(uint8_t value);
+
+    bool writeUint16(uint16_t value);
+
+    bool writeUint32(uint32_t value);
+
+    bool writeUint64(uint64_t value);
+
+    size_t offset() const;
+
+    void setOffset(size_t offset);
 
 private:
-  FileObj *m_file_obj;
-  size_t m_offset;
+
+    FileObj *m_fileObj;
+
+    size_t m_offset;
 };
 
 } // namespace tiny_lsm
-  // ...existing code...
+
+// ...existing code...
+
+
+#endif

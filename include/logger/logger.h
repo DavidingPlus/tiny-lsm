@@ -1,10 +1,15 @@
-#pragma once
+#ifndef TINY_LSM_LOGGER_LOGGER_H_INCLUDED
+#define TINY_LSM_LOGGER_LOGGER_H_INCLUDED
 
 #include <string>
 
-namespace tiny_lsm {
+namespace tiny_lsm
+{
 
-void init_spdlog_file();
-void reset_log_level(const std::string &level);
+void initSpdlogFile();
+void resetLogLevel(const std::string &level);
 
 } // namespace tiny_lsm
+
+
+#endif

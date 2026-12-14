@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TINY_LSM_LSM_ENGINE_H_INCLUDED
+#define TINY_LSM_LSM_ENGINE_H_INCLUDED
 
 #include "memtable/memtable.h"
 #include "sst/sst.h"
@@ -14,111 +15,149 @@
 #include <unordered_map>
 #include <vector>
 
-namespace tiny_lsm {
+namespace tiny_lsm
+{
 
-class Level_Iterator;
+class LevelIterator;
 
-class LSMEngine : public std::enable_shared_from_this<LSMEngine> {
+class LSMEngine : public std::enable_shared_from_this<LSMEngine>
+{
 public:
-  std::string data_dir;
-  MemTable memtable;
-  std::map<size_t, std::deque<size_t>> level_sst_ids;
-  std::unordered_map<size_t, std::shared_ptr<SST>> ssts;
-  std::shared_mutex ssts_mtx;
-  std::shared_ptr<BlockCache> block_cache;
-  std::shared_ptr<VLog> vlog_;
-  std::weak_ptr<TranManager> tran_manager;
-  size_t next_sst_id = 0;
-  size_t cur_max_level = 0;
+
+    std::string m_dataDir;
+
+    MemTable m_memtable;
+
+    std::map<size_t, std::deque<size_t>> m_levelSstIds;
+
+    std::unordered_map<size_t, std::shared_ptr<SST>> m_ssts;
+
+    std::shared_mutex m_sstsMtx;
+
+    std::shared_ptr<BlockCache> m_blockCache;
+
+    std::shared_ptr<VLog> m_vlog;
+
+    std::weak_ptr<TranManager> m_tranManager;
+
+    size_t m_nextSstId = 0;
+
+    size_t m_curMaxLevel = 0;
 
 public:
-  LSMEngine(std::string path);
-  ~LSMEngine();
 
-  std::optional<std::pair<std::string, uint64_t>> get(const std::string &key,
-                                                      uint64_t tranc_id);
-  std::vector<
-      std::pair<std::string, std::optional<std::pair<std::string, uint64_t>>>>
-  get_batch(const std::vector<std::string> &keys, uint64_t tranc_id);
+    LSMEngine(std::string path);
 
-  std::optional<std::pair<std::string, uint64_t>>
-  sst_get_(const std::string &key, uint64_t tranc_id);
+    ~LSMEngine();
 
-  // 如果触发了刷盘, 返回当前刷入sst的最大事务id
-  uint64_t put(const std::string &key, const std::string &value,
-               uint64_t tranc_id);
+    std::optional<std::pair<std::string, uint64_t>> get(const std::string &key,
+                                                        uint64_t trancId);
 
-  uint64_t
-  put_batch(const std::vector<std::pair<std::string, std::string>> &kvs,
-            uint64_t tranc_id);
+    std::vector<
+        std::pair<std::string, std::optional<std::pair<std::string, uint64_t>>>>
+    getBatch(const std::vector<std::string> &keys, uint64_t trancId);
 
-  uint64_t remove(const std::string &key, uint64_t tranc_id);
-  uint64_t remove_batch(const std::vector<std::string> &keys,
-                        uint64_t tranc_id);
-  void clear();
-  uint64_t flush();
+    std::optional<std::pair<std::string, uint64_t>>
+    sst_get_(const std::string &key, uint64_t trancId);
 
-  std::string get_sst_path(size_t sst_id, size_t target_level);
+    // 如果触发了刷盘, 返回当前刷入sst的最大事务id
+    uint64_t put(const std::string &key, const std::string &value,
+                 uint64_t trancId);
 
-  std::optional<std::pair<TwoMergeIterator, TwoMergeIterator>>
-  lsm_iters_monotony_predicate(
-      uint64_t tranc_id, std::function<int(const std::string &)> predicate);
+    uint64_t
+    putBatch(const std::vector<std::pair<std::string, std::string>> &kvs,
+             uint64_t trancId);
 
-  Level_Iterator begin(uint64_t tranc_id);
-  Level_Iterator end();
+    uint64_t remove(const std::string &key, uint64_t trancId);
 
-  static size_t get_sst_size(size_t level);
+    uint64_t removeBatch(const std::vector<std::string> &keys,
+                         uint64_t trancId);
 
-  void set_tran_manager(std::shared_ptr<TranManager> tran_manager);
+    void clear();
+
+    uint64_t flush();
+
+    std::string getSstPath(size_t sstId, size_t targetLevel);
+
+    std::optional<std::pair<TwoMergeIterator, TwoMergeIterator>>
+    lsmItersMonotonyPredicate(
+        uint64_t trancId, std::function<int(const std::string &)> predicate);
+
+    LevelIterator begin(uint64_t trancId);
+
+    LevelIterator end();
+
+    static size_t getSstSize(size_t level);
+
+    void setTranManager(std::shared_ptr<TranManager> tranManager);
 
 private:
-  void full_compact(size_t src_level);
-  std::vector<std::shared_ptr<SST>>
-  full_l0_l1_compact(std::vector<size_t> &l0_ids, std::vector<size_t> &l1_ids);
 
-  std::vector<std::shared_ptr<SST>>
-  full_common_compact(std::vector<size_t> &lx_ids, std::vector<size_t> &ly_ids,
-                      size_t level_y);
+    void fullCompact(size_t srcLevel);
 
-  std::vector<std::shared_ptr<SST>> gen_sst_from_iter(BaseIterator &iter,
-                                                      size_t target_sst_size,
-                                                      size_t target_level);
+    std::vector<std::shared_ptr<SST>>
+    fullL0L1Compact(std::vector<size_t> &l0Ids, std::vector<size_t> &l1Ids);
+
+    std::vector<std::shared_ptr<SST>>
+    fullCommonCompact(std::vector<size_t> &lxIds, std::vector<size_t> &lyIds,
+                      size_t levelY);
+
+    std::vector<std::shared_ptr<SST>> genSstFromIter(BaseIterator &iter,
+                                                     size_t targetSstSize,
+                                                     size_t targetLevel);
 };
 
-class LSM {
+class LSM
+{
 private:
-  std::shared_ptr<LSMEngine> engine;
-  std::shared_ptr<TranManager> tran_manager_;
+
+    std::shared_ptr<LSMEngine> m_engine;
+
+    std::shared_ptr<TranManager> m_tranManager;
 
 public:
-  LSM(std::string path);
-  ~LSM();
 
-  std::optional<std::string> get(const std::string &key);
-  std::vector<std::pair<std::string, std::optional<std::string>>>
-  get_batch(const std::vector<std::string> &keys);
+    LSM(std::string path);
 
-  void put(const std::string &key, const std::string &value);
-  void put_batch(const std::vector<std::pair<std::string, std::string>> &kvs);
+    ~LSM();
 
-  void remove(const std::string &key);
-  void remove_batch(const std::vector<std::string> &keys);
+    std::optional<std::string> get(const std::string &key);
 
-  using LSMIterator = Level_Iterator;
-  LSMIterator begin(uint64_t tranc_id);
-  LSMIterator end();
-  std::optional<std::pair<TwoMergeIterator, TwoMergeIterator>>
-  lsm_iters_monotony_predicate(
-      uint64_t tranc_id, std::function<int(const std::string &)> predicate);
-  void clear();
-  void flush();
-  void flush_all();
+    std::vector<std::pair<std::string, std::optional<std::string>>>
+    getBatch(const std::vector<std::string> &keys);
 
-  // 开启一个事务
-  std::shared_ptr<TranContext>
-  begin_tran(const IsolationLevel &isolation_level);
+    void put(const std::string &key, const std::string &value);
 
-  // 重设日志级别
-  void set_log_level(const std::string &level);
+    void putBatch(const std::vector<std::pair<std::string, std::string>> &kvs);
+
+    void remove(const std::string &key);
+
+    void removeBatch(const std::vector<std::string> &keys);
+
+    using LSMIterator = LevelIterator;
+
+    LSMIterator begin(uint64_t trancId);
+
+    LSMIterator end();
+
+    std::optional<std::pair<TwoMergeIterator, TwoMergeIterator>>
+    lsmItersMonotonyPredicate(
+        uint64_t trancId, std::function<int(const std::string &)> predicate);
+
+    void clear();
+
+    void flush();
+
+    void flushAll();
+
+    // 开启一个事务
+    std::shared_ptr<TranContext>
+    beginTran(const IsolationLevel &isolationLevel);
+
+    // 重设日志级别
+    void setLogLevel(const std::string &level);
 };
 } // namespace tiny_lsm
+
+
+#endif

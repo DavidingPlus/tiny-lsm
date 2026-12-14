@@ -1,4 +1,5 @@
-﻿#pragma once
+﻿#ifndef TINY_LSM_WAL_RECORD_H_INCLUDED
+#define TINY_LSM_WAL_RECORD_H_INCLUDED
 
 #include <cstdint>
 #include <iostream>
@@ -6,47 +7,68 @@
 #include <string>
 #include <vector>
 
-namespace tiny_lsm {
+namespace tiny_lsm
+{
 
-enum class OperationType {
-  OP_CREATE,
-  OP_COMMIT,
-  OP_ROLLBACK,
-  OP_PUT,
-  OP_DELETE,
+enum class OperationType
+{
+    OP_CREATE,
+    OP_COMMIT,
+    OP_ROLLBACK,
+    OP_PUT,
+    OP_DELETE,
 };
 
-class Record {
+class Record
+{
 private:
-  Record() = default;
+
+    Record() = default;
 
 public:
-  static Record createRecord(uint64_t tranc_id);
-  static Record commitRecord(uint64_t tranc_id);
-  static Record rollbackRecord(uint64_t tranc_id);
-  static Record putRecord(uint64_t tranc_id, const std::string &key,
-                          const std::string &value);
-  static Record deleteRecord(uint64_t tranc_id, const std::string &key);
 
-  std::vector<uint8_t> encode() const;
+    static Record createRecord(uint64_t trancId);
 
-  static std::vector<Record> decode(const std::vector<uint8_t> &data);
+    static Record commitRecord(uint64_t trancId);
 
-  uint64_t getTrancId() const { return tranc_id_; }
-  OperationType getOperationType() const { return operation_type_; }
-  std::string getKey() const { return key_; }
-  std::string getValue() const { return value_; }
+    static Record rollbackRecord(uint64_t trancId);
 
-  void print() const;
+    static Record putRecord(uint64_t trancId, const std::string &key,
+                            const std::string &value);
 
-  bool operator==(const Record &other) const;
-  bool operator!=(const Record &other) const;
+    static Record deleteRecord(uint64_t trancId, const std::string &key);
+
+    std::vector<uint8_t> encode() const;
+
+    static std::vector<Record> decode(const std::vector<uint8_t> &data);
+
+    uint64_t getTrancId() const { return m_trancId; }
+
+    OperationType getOperationType() const { return m_operationType; }
+
+    std::string getKey() const { return m_key; }
+
+    std::string getValue() const { return m_value; }
+
+    void print() const;
+
+    bool operator==(const Record &other) const;
+
+    bool operator!=(const Record &other) const;
 
 private:
-  uint64_t tranc_id_;
-  OperationType operation_type_;
-  std::string key_;
-  std::string value_;
-  uint16_t record_len_;
+
+    uint64_t m_trancId;
+
+    OperationType m_operationType;
+
+    std::string m_key;
+
+    std::string m_value;
+
+    uint16_t m_recordLen;
 };
 } // namespace tiny_lsm
+
+
+#endif

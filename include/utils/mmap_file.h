@@ -1,5 +1,6 @@
 #ifndef _WIN32
-#pragma once
+#ifndef TINY_LSM_UTILS_MMAP_FILE_H_INCLUDED
+#define TINY_LSM_UTILS_MMAP_FILE_H_INCLUDED
 
 #include <cstddef>
 #include <cstdint>
@@ -9,52 +10,69 @@
 #include <unistd.h>
 #include <vector>
 
-namespace tiny_lsm {
+namespace tiny_lsm
+{
 
-class MmapFile {
+class MmapFile
+{
 private:
-  int fd_;               // 文件描述符
-  void *mapped_data_;    // 映射的内存地址
-  size_t file_size_;     // 文件大小
-  std::string filename_; // 文件名
 
-  // 获取映射的内存指针
-  void *data() const { return mapped_data_; }
+    int m_fd; // 文件描述符
 
-  // 创建文件并映射到内存
-  bool create_and_map(const std::string &path, size_t size);
+    void *m_mappedData; // 映射的内存地址
+
+    size_t m_fileSize; // 文件大小
+
+    std::string m_filename; // 文件名
+
+    // 获取映射的内存指针
+    void *data() const { return m_mappedData; }
+
+    // 创建文件并映射到内存
+    bool createAndMap(const std::string &path, size_t size);
 
 public:
-  MmapFile() : fd_(-1), mapped_data_(nullptr), file_size_(0) {}
-  ~MmapFile() { close(); }
 
-  // 打开文件并映射到内存
-  bool open(const std::string &filename, bool create = false);
+    MmapFile()
+        : m_fd(-1)
+        , m_mappedData(nullptr)
+        , m_fileSize(0)
+    {
+    }
 
-  // 创建文件
-  bool create(const std::string &filename, const std::vector<uint8_t> &buf);
+    ~MmapFile() { close(); }
 
-  // 关闭文件
-  void close();
+    // 打开文件并映射到内存
+    bool open(const std::string &filename, bool create = false);
 
-  // 获取文件大小
-  size_t size() const { return file_size_; }
+    // 创建文件
+    bool create(const std::string &filename, const std::vector<uint8_t> &buf);
 
-  // 写入数据
-  bool write(size_t offset, const void *data, size_t size);
+    // 关闭文件
+    void close();
 
-  // 读取数据
-  std::vector<uint8_t> read(size_t offset, size_t length);
+    // 获取文件大小
+    size_t size() const { return m_fileSize; }
 
-  // 同步到磁盘
-  bool sync();
+    // 写入数据
+    bool write(size_t offset, const void *data, size_t size);
 
-  bool truncate(size_t size);
+    // 读取数据
+    std::vector<uint8_t> read(size_t offset, size_t length);
+
+    // 同步到磁盘
+    bool sync();
+
+    bool truncate(size_t size);
 
 private:
-  // 禁止拷贝
-  MmapFile(const MmapFile &) = delete;
-  MmapFile &operator=(const MmapFile &) = delete;
+
+    // 禁止拷贝
+    MmapFile(const MmapFile &) = delete;
+
+    MmapFile &operator=(const MmapFile &) = delete;
 };
 } // namespace tiny_lsm
+#endif
+
 #endif

@@ -1,70 +1,97 @@
 #include "sst/concact_iterator.h"
 
-namespace tiny_lsm {
+namespace tiny_lsm
+{
 
 ConcactIterator::ConcactIterator(std::vector<std::shared_ptr<SST>> ssts,
-                                 uint64_t tranc_id, bool keep_all_versions)
-    : ssts(ssts), cur_iter(nullptr, tranc_id), cur_idx(0),
-      max_tranc_id_(tranc_id), keep_all_versions_(keep_all_versions) {
-  if (!this->ssts.empty()) {
-    cur_iter = ssts[0]->begin(max_tranc_id_, keep_all_versions_);
-  }
-}
-
-BaseIterator &ConcactIterator::operator++() {
-  ++cur_iter;
-
-  if (cur_iter.is_end() || !cur_iter.is_valid()) {
-    cur_idx++;
-    if (cur_idx < ssts.size()) {
-      cur_iter = ssts[cur_idx]->begin(max_tranc_id_, keep_all_versions_);
-    } else {
-      cur_iter = SstIterator(nullptr, max_tranc_id_);
+                                 uint64_t trancId, bool keepAllVersions)
+    : m_ssts(ssts)
+    , m_curIter(nullptr, trancId)
+    , m_curIdx(0)
+    , m_maxTrancId(trancId)
+    , m_keepAllVersions(keepAllVersions)
+{
+    if (!this->m_ssts.empty())
+    {
+        m_curIter = ssts[0]->begin(m_maxTrancId, m_keepAllVersions);
     }
-  }
-  return *this;
 }
 
-bool ConcactIterator::operator==(const BaseIterator &other) const {
-  if (other.get_type() != IteratorType::ConcactIterator) {
-    return false;
-  }
-  auto other2 = dynamic_cast<const ConcactIterator &>(other);
-  return other2.cur_iter == cur_iter;
+BaseIterator &ConcactIterator::operator++()
+{
+    ++m_curIter;
+
+    if (m_curIter.isEnd() || !m_curIter.isValid())
+    {
+        m_curIdx++;
+        if (m_curIdx < m_ssts.size())
+        {
+            m_curIter = m_ssts[m_curIdx]->begin(m_maxTrancId, m_keepAllVersions);
+        }
+        else
+        {
+            m_curIter = SstIterator(nullptr, m_maxTrancId);
+        }
+    }
+    return *this;
 }
 
-bool ConcactIterator::operator!=(const BaseIterator &other) const {
-  return !(*this == other);
+bool ConcactIterator::operator==(const BaseIterator &other) const
+{
+    if (other.getType() != IteratorType::CONCACT_ITERATOR)
+    {
+        return false;
+    }
+    auto other2 = dynamic_cast<const ConcactIterator &>(other);
+    return other2.m_curIter == m_curIter;
 }
 
-ConcactIterator::value_type ConcactIterator::operator*() const {
-  return *cur_iter;
+bool ConcactIterator::operator!=(const BaseIterator &other) const
+{
+    return !(*this == other);
 }
 
-IteratorType ConcactIterator::get_type() const {
-  return IteratorType::ConcactIterator;
+ConcactIterator::value_type ConcactIterator::operator*() const
+{
+    return *m_curIter;
 }
 
-uint64_t ConcactIterator::get_tranc_id() const {
-  if (keep_all_versions_) {
-    return cur_iter.get_tranc_id();
-  }
-  return max_tranc_id_;
+IteratorType ConcactIterator::getType() const
+{
+    return IteratorType::CONCACT_ITERATOR;
 }
 
-bool ConcactIterator::is_end() const {
-  return cur_iter.is_end() || !cur_iter.is_valid();
+uint64_t ConcactIterator::getTrancId() const
+{
+    if (m_keepAllVersions)
+    {
+        return m_curIter.getTrancId();
+    }
+    return m_maxTrancId;
 }
 
-bool ConcactIterator::is_valid() const {
-  return !cur_iter.is_end() && cur_iter.is_valid();
+bool ConcactIterator::isEnd() const
+{
+    return m_curIter.isEnd() || !m_curIter.isValid();
 }
 
-ConcactIterator::pointer ConcactIterator::operator->() const {
-  return cur_iter.operator->();
+bool ConcactIterator::isValid() const
+{
+    return !m_curIter.isEnd() && m_curIter.isValid();
 }
 
-std::string ConcactIterator::key() { return cur_iter.key(); }
+ConcactIterator::pointer ConcactIterator::operator->() const
+{
+    return m_curIter.operator->();
+}
 
-std::string ConcactIterator::value() { return cur_iter.value(); }
+std::string ConcactIterator::key()
+{
+    return m_curIter.key();
+}
+
+std::string ConcactIterator::value()
+{
+    return m_curIter.value();
+}
 } // namespace tiny_lsm
