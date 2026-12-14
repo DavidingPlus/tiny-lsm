@@ -1,10 +1,12 @@
 #include "skiplist/skiplist.h"
+
 #include <cstdint>
 #include <iostream>
 #include <spdlog/spdlog.h>
 #include <stdexcept>
 #include <tuple>
 #include <utility>
+
 
 namespace tiny_lsm
 {
@@ -86,8 +88,10 @@ namespace tiny_lsm
         // ? - 每次有50%的概率增加一层
         // ? - 确保层数分布为：第1层100%，第2层50%，第3层25%，以此类推
         // ? - 层数范围限制在[1, max_level]之间，避免浪费内存
-        // TODO: Lab1.1 任务：插入时随机为这一次操作确定其最高连接的链表层数
-        return 0;
+        int level = 1;
+        // 限制最大层数的同时，生成一个 0 或 1，结果为 1 时晋升一层，为 0 时停止。m_gen 是随机数引擎，m_dis01 负责把结果均匀分布到 0 和 1。
+        while (level < m_maxLevel && 1 == m_dis01(m_gen)) ++level;
+        return level;
     }
 
     // 插入或更新键值对
@@ -96,12 +100,52 @@ namespace tiny_lsm
     {
         spdlog::trace("SkipList--put({}, {}, {})", key, value, trancId);
 
-        // TODO: Lab1.1 任务：实现插入或更新键值对
-        // ? Hint: 你需要保证不同`Level`的步长从底层到高层逐渐增加
-        // ? 你可能需要使用到`random_level`函数以确定层数, 其注释中为你提供一种思路
-        // ? tranc_id 为事务id, 直接将其传递到 SkipListNode 的构造函数中即可
-        // ? 若key存在且tranc_id相同, 仅更新value; 否则插入新节点
-        // ? 注意维护 size_bytes
+        // update[level] 记录目标在该层的前驱；尚未使用的高层以前哨节点为前驱。
+        std::vector<std::shared_ptr<SkipListNode>> update(m_maxLevel, m_head);
+        auto current = m_head;
+        for (int level = m_currentLevel - 1; level >= 0; --level)
+        {
+            while (auto next = current->m_forward[level])
+            {
+                // key 升序，同 key 按照事务 ID 降序。
+                if (next->m_key > key || (next->m_key == key && next->m_trancId <= trancId)) break;
+
+                current = next;
+            }
+
+            update[level] = current;
+        }
+
+        // 同时最底层检查 key 是否已存在，最底层的下一个节点即是目标位置。
+        auto existing = update[0]->m_forward[0];
+        // 同 key、同事务 ID 只更新 value。
+        if (existing && existing->m_key == key && existing->m_trancId == trancId)
+        {
+            // 分别减去旧长度、加上新长度，避免无符号长度相减时下溢。
+            m_sizeBytes -= existing->m_value.size();
+            existing->m_value = value;
+            m_sizeBytes += existing->m_value.size();
+            return;
+        }
+
+        // 将新节点接入它参与的每一层，并同步维护后继节点的反向指针。
+        int nodeLevel = randomLevel();
+        auto node = std::make_shared<SkipListNode>(key, value, nodeLevel, trancId);
+        for (int level = 0; level < nodeLevel; ++level)
+        {
+            auto successor = update[level]->m_forward[level];
+            node->m_forward[level] = successor;
+            node->setBackward(level, update[level]);
+            if (successor) successor->setBackward(level, node);
+
+            update[level]->m_forward[level] = node;
+        }
+
+        // 如果节点创建了新的最高层，扩大当前高度。
+        if (nodeLevel > m_currentLevel) m_currentLevel = nodeLevel;
+
+        // 统计逻辑数据大小，不计节点及指针数组的额外开销。
+        m_sizeBytes += key.size() + value.size() + sizeof(uint64_t);
     }
 
     // 查找键值对
@@ -109,11 +153,35 @@ namespace tiny_lsm
     {
         spdlog::trace("SkipList--get({}) called", key);
 
-        // TODO: Lab1.1 任务：实现查找键值对
-        // ? 从最高层开始向下查找, 最终在底层确认 key 是否存在
-        // ? 若 tranc_id == 0, 直接比较 key 返回; 否则需满足事务可见性 (tranc_id_ <= tranc_id)
-        // TODO: 完成查找后还需要额外实现SkipListIterator中的TODO部分(Lab1.2)
-        return SkipListIterator{};
+        // 从高层快速跳过不可能的结果；下降时保留位置，在低层继续细查。节点出现在某一层时，也一定出现在其下方的所有层。
+        auto current = m_head;
+        for (int level = m_currentLevel - 1; level >= 0; --level)
+        {
+            // 跳过更小的 key，以及同 key 中对当前事务不可见的较新版本。
+            while (auto next = current->m_forward[level])
+            {
+                if (next->m_key < key || (next->m_key == key && trancId != 0 && next->m_trancId > trancId))
+                {
+                    current = next;
+                }
+                else
+                {
+                    break;
+                }
+            }
+        }
+
+        // 底层的下一个节点是第一个可见候选；key 不匹配则说明不存在。
+        auto candidate = current->m_forward[0];
+
+        if (candidate && candidate->m_key == key)
+        {
+            return SkipListIterator(candidate);
+        }
+        else
+        {
+            return SkipListIterator{};
+        }
     }
 
     // 删除键值对
@@ -121,9 +189,33 @@ namespace tiny_lsm
     // ! 这里只是为了实现完整的 SkipList 不会真正被上层调用
     void SkipList::remove(const std::string &key)
     {
-        // TODO: Lab1.1 任务：实现删除键值对
-        // ? 从最高层开始查找目标节点并更新各层指针
-        // ? 注意同时维护 backward_ 指针和 size_bytes
+        // 记录各层第一个 key 不小于目标 key 的节点的前驱。
+        std::vector<std::shared_ptr<SkipListNode>> update(m_maxLevel, m_head);
+        auto current = m_head;
+        for (int level = m_currentLevel - 1; level >= 0; --level)
+        {
+            while (current->m_forward[level] && current->m_forward[level]->m_key < key) current = current->m_forward[level];
+
+            update[level] = current;
+        }
+
+        // 同一 key 的版本在底层连续排列，逐个删除所有版本。
+        auto node = update[0]->m_forward[0];
+        while (node && node->m_key == key)
+        {
+            for (size_t level = 0; level < node->m_forward.size(); ++level)
+            {
+                auto successor = node->m_forward[level];
+                update[level]->m_forward[level] = successor;
+                if (successor) successor->setBackward(level, update[level]);
+            }
+
+            m_sizeBytes -= node->m_key.size() + node->m_value.size() + sizeof(uint64_t);
+            node = update[0]->m_forward[0];
+        }
+
+        // 顶层为空时降低高度，但始终保留最底层。例如删除一个结点以后，后面没有编号 2 层以上的结点了，那么 m_head->m_forward[2] 就为空指针。
+        while (m_currentLevel > 1 && !m_head->m_forward[m_currentLevel - 1]) --m_currentLevel;
     }
 
     // 刷盘时可以直接遍历最底层链表

@@ -2,6 +2,7 @@
 #define _TINY_LSM_SKIPLIST_SKIPLIST_H_
 
 #include "iterator/iterator.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -16,8 +17,11 @@
 #include <utility>
 #include <vector>
 
+
 namespace tiny_lsm
 {
+
+    // 跳表的直观详细结构见 skiplist.svg。
 
     // ************************ SkipListNode ************************
     struct SkipListNode
@@ -29,11 +33,13 @@ namespace tiny_lsm
 
         uint64_t m_trancId; // 事务 id
 
+        // 每个 SkipListNode 在 SkipList 的角度可能位于不同的层次，例如 skiplist.svg 图中的 20 同时位于层级 0 1 2，因此对 SkipNode 的语义而言，需要维护各个层次的前驱和后继结点。
+
         std::vector<std::shared_ptr<SkipListNode>>
-            m_forward; // 指向不同层级的下一个节点的指针数组
+            m_forward; // m_forward[i] 指向当前节点在第 i 层的下一个节点。
 
         std::vector<std::weak_ptr<SkipListNode>>
-            m_backward; // 指向不同层级的下一个节点的指针数组
+            m_backward; // m_backward[i] 指向当前节点在第 i 层的上一个节点。
 
         SkipListNode(const std::string &k, const std::string &v, int level,
                      uint64_t trancId)
@@ -154,7 +160,8 @@ namespace tiny_lsm
 
     private:
 
-        int randomLevel(); // 生成新节点的随机层级数
+        // 生成新节点的随机层级数。在插入新节点时，随机决定该节点的高度，即这个节点能够参与多少层链表。
+        int randomLevel();
 
     public:
 
