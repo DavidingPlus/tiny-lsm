@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_UTILS_FILES_H_INCLUDED
-#define TINY_LSM_UTILS_FILES_H_INCLUDED
+#ifndef _TINY_LSM_UTILS_FILES_H_INCLUDED_
+#define _TINY_LSM_UTILS_FILES_H_INCLUDED_
 
 #include "mmap_file.h"
 #include "std_file.h"
@@ -16,6 +16,7 @@ class Cursor;
 
 class FileObj
 {
+
 private:
 
     std::unique_ptr<StdFile> m_file;

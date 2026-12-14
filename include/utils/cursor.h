@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_UTILS_CURSOR_H_INCLUDED
-#define TINY_LSM_UTILS_CURSOR_H_INCLUDED
+#ifndef _TINY_LSM_UTILS_CURSOR_H_INCLUDED_
+#define _TINY_LSM_UTILS_CURSOR_H_INCLUDED_
 
 // ...existing code...
 
@@ -14,6 +14,7 @@ class FileObj;
 
 class Cursor
 {
+
 public:
 
     explicit Cursor(FileObj *fileObj, size_t offset = 0);

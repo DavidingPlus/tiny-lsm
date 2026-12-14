@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_BLOCK_BLOCK_CACHE_H_INCLUDED
-#define TINY_LSM_BLOCK_BLOCK_CACHE_H_INCLUDED
+#ifndef _TINY_LSM_BLOCK_BLOCK_CACHE_H_INCLUDED_
+#define _TINY_LSM_BLOCK_BLOCK_CACHE_H_INCLUDED_
 
 #include "block.h"
 #include <cstdint>
@@ -55,6 +55,7 @@ struct PairEqual
 // 定义缓存池
 class BlockCache
 {
+
 public:
 
     BlockCache(size_t capacity, size_t k);

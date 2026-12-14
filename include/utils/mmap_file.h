@@ -1,6 +1,6 @@
 #ifndef _WIN32
-#ifndef TINY_LSM_UTILS_MMAP_FILE_H_INCLUDED
-#define TINY_LSM_UTILS_MMAP_FILE_H_INCLUDED
+#ifndef _TINY_LSM_UTILS_MMAP_FILE_H_INCLUDED_
+#define _TINY_LSM_UTILS_MMAP_FILE_H_INCLUDED_
 
 #include <cstddef>
 #include <cstdint>
@@ -15,6 +15,7 @@ namespace tiny_lsm
 
 class MmapFile
 {
+
 private:
 
     int m_fd; // 文件描述符

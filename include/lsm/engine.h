@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_LSM_ENGINE_H_INCLUDED
-#define TINY_LSM_LSM_ENGINE_H_INCLUDED
+#ifndef _TINY_LSM_LSM_ENGINE_H_INCLUDED_
+#define _TINY_LSM_LSM_ENGINE_H_INCLUDED_
 
 #include "memtable/memtable.h"
 #include "sst/sst.h"
@@ -22,6 +22,7 @@ class LevelIterator;
 
 class LSMEngine : public std::enable_shared_from_this<LSMEngine>
 {
+
 public:
 
     std::string m_dataDir;
@@ -109,6 +110,7 @@ private:
 
 class LSM
 {
+
 private:
 
     std::shared_ptr<LSMEngine> m_engine;

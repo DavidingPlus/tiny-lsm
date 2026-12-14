@@ -1,7 +1,7 @@
 // include/utils/bloom_filter.h
 
-#ifndef TINY_LSM_UTILS_BLOOM_FILTER_H_INCLUDED
-#define TINY_LSM_UTILS_BLOOM_FILTER_H_INCLUDED
+#ifndef _TINY_LSM_UTILS_BLOOM_FILTER_H_INCLUDED_
+#define _TINY_LSM_UTILS_BLOOM_FILTER_H_INCLUDED_
 
 #include <cmath>
 #include <cstdint>
@@ -14,6 +14,7 @@ namespace tiny_lsm
 
 class BloomFilter
 {
+
 public:
 
     // 构造函数，初始化布隆过滤器

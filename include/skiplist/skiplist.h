@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_SKIPLIST_SKIPLIST_H_INCLUDED
-#define TINY_LSM_SKIPLIST_SKIPLIST_H_INCLUDED
+#ifndef _TINY_LSM_SKIPLIST_SKIPLIST_H_INCLUDED_
+#define _TINY_LSM_SKIPLIST_SKIPLIST_H_INCLUDED_
 #include "iterator/iterator.h"
 #include <cstddef>
 #include <cstdint>
@@ -82,6 +82,7 @@ struct SkipListNode
 
 class SkipListIterator : public BaseIterator
 {
+
 public:
 
     // ! deprecated: 构造函数，接收锁
@@ -135,6 +136,7 @@ private:
 
 class SkipList
 {
+
 private:
 
     std::shared_ptr<SkipListNode>

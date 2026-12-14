@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_LSM_TRANSACTION_H_INCLUDED
-#define TINY_LSM_LSM_TRANSACTION_H_INCLUDED
+#ifndef _TINY_LSM_LSM_TRANSACTION_H_INCLUDED_
+#define _TINY_LSM_LSM_TRANSACTION_H_INCLUDED_
 
 #include "utils/files.h"
 #include "wal/wal.h"
@@ -89,6 +89,7 @@ private:
 
 class TranManager : public std::enable_shared_from_this<TranManager>
 {
+
 public:
 
     TranManager(std::string dataDir);

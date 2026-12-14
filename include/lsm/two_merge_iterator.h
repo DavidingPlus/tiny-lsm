@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_LSM_TWO_MERGE_ITERATOR_H_INCLUDED
-#define TINY_LSM_LSM_TWO_MERGE_ITERATOR_H_INCLUDED
+#ifndef _TINY_LSM_LSM_TWO_MERGE_ITERATOR_H_INCLUDED_
+#define _TINY_LSM_LSM_TWO_MERGE_ITERATOR_H_INCLUDED_
 
 #include "iterator/iterator.h"
 #include "sst/sst_iterator.h"
@@ -11,6 +11,7 @@ namespace tiny_lsm
 
 class TwoMergeIterator : public BaseIterator
 {
+
 private:
 
     std::shared_ptr<BaseIterator> m_itA;

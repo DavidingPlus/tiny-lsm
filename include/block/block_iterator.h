@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_BLOCK_BLOCK_ITERATOR_H_INCLUDED
-#define TINY_LSM_BLOCK_BLOCK_ITERATOR_H_INCLUDED
+#ifndef _TINY_LSM_BLOCK_BLOCK_ITERATOR_H_INCLUDED_
+#define _TINY_LSM_BLOCK_BLOCK_ITERATOR_H_INCLUDED_
 
 #include "iterator/iterator.h"
 #include <cstdint>
@@ -15,6 +15,7 @@ class Block;
 
 class BlockIterator
 {
+
 public:
 
     // 标准迭代器类型定义

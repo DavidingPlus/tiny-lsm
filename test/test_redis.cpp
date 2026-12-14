@@ -9,6 +9,7 @@ using namespace ::tiny_lsm;
 
 class RedisCommandsTest : public ::testing::Test
 {
+
 protected:
 
     void SetUp() override

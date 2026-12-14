@@ -1,7 +1,7 @@
 // include/wal/wal.h
 
-#ifndef TINY_LSM_WAL_WAL_H_INCLUDED
-#define TINY_LSM_WAL_WAL_H_INCLUDED
+#ifndef _TINY_LSM_WAL_WAL_H_INCLUDED_
+#define _TINY_LSM_WAL_WAL_H_INCLUDED_
 
 #include "utils/files.h"
 #include "record.h"
@@ -19,6 +19,7 @@ namespace tiny_lsm
 
 class WAL
 {
+
 public:
 
     WAL(const std::string &logDir, size_t bufferSize,

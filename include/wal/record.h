@@ -1,5 +1,5 @@
-﻿#ifndef TINY_LSM_WAL_RECORD_H_INCLUDED
-#define TINY_LSM_WAL_RECORD_H_INCLUDED
+﻿#ifndef _TINY_LSM_WAL_RECORD_H_INCLUDED_
+#define _TINY_LSM_WAL_RECORD_H_INCLUDED_
 
 #include <cstdint>
 #include <iostream>
@@ -21,6 +21,7 @@ enum class OperationType
 
 class Record
 {
+
 private:
 
     Record() = default;

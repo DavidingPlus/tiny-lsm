@@ -12,6 +12,7 @@ using namespace ::tiny_lsm;
 
 class MockWAL : public WAL
 {
+
 public:
 
     MockWAL(const std::string &logPath, size_t bufferSize,
@@ -40,6 +41,7 @@ public:
 
 class WALTest : public ::testing::Test
 {
+
 protected:
 
     void SetUp() override

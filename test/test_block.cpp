@@ -12,6 +12,7 @@ using namespace ::tiny_lsm;
 
 class BlockTest : public ::testing::Test
 {
+
 protected:
 
     // 预定义的编码数据

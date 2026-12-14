@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_REDIS_WRAPPER_REDIS_WRAPPER_H_INCLUDED
-#define TINY_LSM_REDIS_WRAPPER_REDIS_WRAPPER_H_INCLUDED
+#ifndef _TINY_LSM_REDIS_WRAPPER_REDIS_WRAPPER_H_INCLUDED_
+#define _TINY_LSM_REDIS_WRAPPER_REDIS_WRAPPER_H_INCLUDED_
 #include "lsm/engine.h"
 #include <memory>
 
@@ -19,6 +19,7 @@ inline std::string getExplireKey(const std::string &key);
 
 class RedisWrapper
 {
+
 private:
 
     std::unique_ptr<LSM> m_lsm;

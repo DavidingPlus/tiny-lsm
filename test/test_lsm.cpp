@@ -14,6 +14,7 @@ using namespace ::tiny_lsm;
 
 class LSMTest : public ::testing::Test
 {
+
 protected:
 
     void SetUp() override

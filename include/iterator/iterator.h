@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_ITERATOR_ITERATOR_H_INCLUDED
-#define TINY_LSM_ITERATOR_ITERATOR_H_INCLUDED
+#ifndef _TINY_LSM_ITERATOR_ITERATOR_H_INCLUDED_
+#define _TINY_LSM_ITERATOR_ITERATOR_H_INCLUDED_
 
 #include <cstdint>
 #include <memory>
@@ -24,6 +24,7 @@ enum class IteratorType
 
 class BaseIterator
 {
+
 public:
 
     using value_type = std::pair<std::string, std::string>;

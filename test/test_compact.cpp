@@ -16,6 +16,7 @@ using namespace ::tiny_lsm;
 
 class CompactTest : public ::testing::Test
 {
+
 protected:
 
     void SetUp() override

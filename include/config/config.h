@@ -1,5 +1,5 @@
-#ifndef TINY_LSM_CONFIG_CONFIG_H_INCLUDED
-#define TINY_LSM_CONFIG_CONFIG_H_INCLUDED
+#ifndef _TINY_LSM_CONFIG_CONFIG_H_INCLUDED_
+#define _TINY_LSM_CONFIG_CONFIG_H_INCLUDED_
 
 #include <string>
 #include <vector>
@@ -12,6 +12,7 @@ namespace tiny_lsm
 
 class TomlConfig
 {
+
 private:
 
     std::string m_configFilePath; // 记录配置文件路径
